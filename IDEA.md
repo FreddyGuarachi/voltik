@@ -6,15 +6,29 @@
 5. El negocio vende de forma minorista, es decir, un cliente, una bateria, es raro que alguien compre dos a la vez, pero podria pasar
 6. Guardar el historial seria algo fundamental, por que si por error se da de baja una bateria que no se vendio, por logica el stock no va a coincidir lo que dice el sistema con lo que hay realmente, entonces buscar que baterias se dieron de baja que dia, ayuda a rastrear el error
 
-## Table batteries
+## Table products
 
-| code | description            | stock |
-| ---- | ---------------------- | ----- |
-| 193  | Moura M22GD 12x65 60ah | 8     |
+| id  | code | brand | model            | stock |
+| --- | ---- | ----- | ---------------- | ----- |
+| 1   | 193  | Moura | M22GD 12x65 60ah | 8     |
+
+- `id`: identificador interno, autoincremental. Las operaciones internas usan el `id`.
+- `code`: código del producto (ej: 193), único y no cambia. Lo usan los usuarios para buscar.
+- `stock`: arranca en 0 cuando se da de alta un producto.
 
 ## Table movements
 
-| id  | code | description            | type | quantity | date        |
-| --- | ---- | ---------------------- | ---- | -------- | ----------- |
-| 1   | 193  | Moura M22GD 12x65 60ah | in   | 10       | 15/12 10:30 |
-| 2   | 193  | Moura M22GD 12x65 60ah | sale | 1        | 20/12 16:05 |
+| id  | product_id | type | quantity | date        |
+| --- | ---------- | ---- | -------- | ----------- |
+| 1   | 1          | in   | 10       | 15/12 10:30 |
+| 2   | 1          | sale | 1        | 20/12 16:05 |
+
+- `product_id`: apunta al `id` de la tabla `products`.
+- La base no repite `code`, `brand` ni `model`: se traen de `products` con un JOIN al mostrar el historial.
+
+### Cómo se ve el historial en pantalla
+
+| date        | code | brand | model            | type | quantity |
+| ----------- | ---- | ----- | ---------------- | ---- | -------- |
+| 15/12 10:30 | 193  | Moura | M22GD 12x65 60ah | in   | 10       |
+| 20/12 16:05 | 193  | Moura | M22GD 12x65 60ah | sale | 1        |
